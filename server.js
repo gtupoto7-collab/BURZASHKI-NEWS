@@ -13,6 +13,30 @@ const AUTH_SECRET = process.env.AUTH_SECRET || crypto.randomBytes(24).toString('
 
 app.disable('x-powered-by');
 app.use(express.json({ limit: '8mb' }));
+app.get('/', (req, res) => {
+  const posts = readPosts();
+  const top = posts[0] || {};
+  const baseUrl = getBaseUrl(req);
+  const ytMatch = typeof top.youtube === "string" ? top.youtube.match(/(?:v=|youtu\.be\/)([A-Za-z0-9_-]{11})/) : null;
+  const firstPhoto = Array.isArray(top.photos) ? top.photos[0] : "";
+  const ogImage = ytMatch
+    ? `https://img.youtube.com/vi/${ytMatch[1]}/hqdefault.jpg`
+    : (firstPhoto ? (isSafeHttpUrl(firstPhoto) ? firstPhoto : `${baseUrl}/post/${encodeURIComponent(top.id)}/photo.jpg`) : `${baseUrl}/og-default.jpg`);
+  const title = escapeHtml(top.title ? `${top.title} | BULGARIA NEWS DEFENSE` : "BULGARIA NEWS DEFENSE | Детелин Бързашки");
+  const desc = escapeHtml((top.text || "Официален канал на Детелин Бързашки").slice(0, 220));
+  const htmlPath = path.join(__dirname, "public", "index.html");
+  let html = fs.readFileSync(htmlPath, "utf8");
+  const tags = `
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="${title}">
+  <meta property="og:description" content="${desc}">
+  <meta property="og:url" content="${escapeHtml(baseUrl)}/">
+  <meta property="og:image" content="${escapeHtml(ogImage)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="${escapeHtml(ogImage)}">`;
+  html = html.includes("</head>") ? html.replace("</head>", tags + "\n</head>") : html;
+  res.type("html").send(html);
+});
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
 
 const defaultPosts = [
