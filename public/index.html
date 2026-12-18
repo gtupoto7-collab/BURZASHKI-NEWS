@@ -373,8 +373,9 @@
           <input type="url" id="postSource" placeholder="https://..." />
         </div>
         <div class="form-group">
-          <label>Снимки URL (отделно – до 3 линка, по запетая или нов ред)</label>
-          <textarea id="postPhotos" rows="2" placeholder="https://.../1.jpg, https://.../2.jpg"></textarea>
+          <label>Снимки от телефона / компютъра (до 3 броя)</label>
+          <input type="file" id="postPhotos" accept="image/*" multiple />
+          <small>Автоматично се компресират, за да не товарят Render.</small>
         </div>
         <div style="display:flex; gap:0.5rem;">
           <button class="btn btn-primary" style="flex:1;" onclick="addPost()">Публикувай</button>
@@ -533,6 +534,28 @@
       showToast('Публикацията е изтрита.');
     }
 
+    function compressImage(file, maxWidth = 1024, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
     async function addPost() {
       const category = document.getElementById('postCategory').value;
       const title = document.getElementById('postTitle').value.trim();
@@ -540,10 +563,17 @@
       const youtube = document.getElementById('postYoutube').value.trim();
       const facebookUrl = document.getElementById('postFacebook').value.trim();
       const sourceLink = document.getElementById('postSource').value.trim();
-      const photosRaw = document.getElementById('postPhotos').value;
-      const photos = photosRaw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean).slice(0, 3);
+      const fileInput = document.getElementById('postPhotos');
 
       if (!title) return showToast('Въведете заглавие!');
+
+      const files = Array.from(fileInput.files || []).slice(0, 3);
+      let photos = [];
+      try {
+        photos = await Promise.all(files.map(f => compressImage(f)));
+      } catch {
+        return showToast('Проблем с обработката на снимките.');
+      }
 
       const res = await fetch('/api/posts', {
         method: 'POST',
@@ -554,14 +584,14 @@
         body: JSON.stringify({ category, title, text, youtube, facebookUrl, sourceLink, photos })
       });
       if (res.status === 401) { logout(); return showToast('Сесията е изтекла.'); }
-      if (!res.ok) return showToast('Грешка при публикуване.');
+      if (!res.ok) return showToast('Грешка при публикуване (проверете размера).');
 
       document.getElementById('postTitle').value = '';
       document.getElementById('postText').value = '';
       document.getElementById('postYoutube').value = '';
       document.getElementById('postFacebook').value = '';
       document.getElementById('postSource').value = '';
-      document.getElementById('postPhotos').value = '';
+      fileInput.value = '';
       closeAdmin();
       await loadPosts();
       showToast('Публикувано за всички!');

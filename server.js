@@ -12,7 +12,7 @@ const ADMIN_PASS = process.env.ADMIN_PASS || 'ADMIN129';
 const AUTH_SECRET = process.env.AUTH_SECRET || crypto.randomBytes(24).toString('hex');
 
 app.disable('x-powered-by');
-app.use(express.json({ limit: '2mb' }));
+app.use(express.json({ limit: '4mb' }));
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
 
 const defaultPosts = [
@@ -28,6 +28,21 @@ const defaultPosts = [
     date: new Date().toLocaleDateString('bg-BG')
   }
 ];
+
+function isSafePhoto(val) {
+  if (typeof val !== 'string') return false;
+  const trimmed = val.trim();
+  if (!trimmed) return false;
+  if (/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) {
+    return trimmed.length <= 900000;
+  }
+  try {
+    const u = new URL(trimmed);
+    return u.protocol === 'http:' || u.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
 
 function isSafeHttpUrl(val) {
   if (typeof val !== 'string') return false;
@@ -106,7 +121,7 @@ app.post('/api/posts', requireAdmin, (req, res) => {
   }
 
   const cleanPhotos = Array.isArray(photos)
-    ? photos.filter(u => isSafeHttpUrl(u)).slice(0, 3)
+    ? photos.filter(u => isSafePhoto(u)).slice(0, 3)
     : [];
 
   const posts = readPosts();
