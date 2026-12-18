@@ -22,10 +22,24 @@ const defaultPosts = [
     title: 'Видео репортаж: Актуална ситуация в Плевен',
     text: 'Официален видео репортаж от канала на Детелин Бързашки.',
     youtube: 'https://www.youtube.com/watch?si=pcx6NHeUbKNNaID8&v=7s4L8eHwKWc&feature=youtu.be',
+    facebookUrl: 'https://www.facebook.com/profile.php?id=100080601803953',
+    sourceLink: 'https://www.youtube.com/@%D0%94%D0%B5%D1%82%D0%B5%D0%BB%D0%B8%D0%BD%D0%9D%D0%B8%D0%BA%D0%BE%D0%BB%D0%BE%D0%B2-%D0%BB8%D1%8C',
     photos: [],
     date: new Date().toLocaleDateString('bg-BG')
   }
 ];
+
+function isSafeHttpUrl(val) {
+  if (typeof val !== 'string') return false;
+  const trimmed = val.trim();
+  if (!trimmed) return false;
+  try {
+    const u = new URL(trimmed);
+    return u.protocol === 'http:' || u.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
 
 function readPosts() {
   try {
@@ -86,12 +100,13 @@ app.get('/api/posts', (req, res) => {
 });
 
 app.post('/api/posts', requireAdmin, (req, res) => {
-  const { category, title, text, youtube, photos } = req.body || {};
+  const { category, title, text, youtube, facebookUrl, sourceLink, photos } = req.body || {};
   if (!title || !['НОВИНИ', 'ОБЩЕСТВО', 'РАЗСЛЕДВАНИЯ'].includes(category)) {
     return res.status(400).json({ error: 'Невалидни данни' });
   }
+
   const cleanPhotos = Array.isArray(photos)
-    ? photos.filter(u => typeof u === 'string' && /^https?:\/\//i.test(u)).slice(0, 3)
+    ? photos.filter(u => isSafeHttpUrl(u)).slice(0, 3)
     : [];
 
   const posts = readPosts();
@@ -100,7 +115,9 @@ app.post('/api/posts', requireAdmin, (req, res) => {
     category,
     title: String(title).trim(),
     text: String(text || '').trim(),
-    youtube: typeof youtube === 'string' ? youtube.trim() : '',
+    youtube: isSafeHttpUrl(youtube) ? youtube.trim() : '',
+    facebookUrl: isSafeHttpUrl(facebookUrl) ? facebookUrl.trim() : '',
+    sourceLink: isSafeHttpUrl(sourceLink) ? sourceLink.trim() : '',
     photos: cleanPhotos,
     date: new Date().toLocaleDateString('bg-BG')
   };
