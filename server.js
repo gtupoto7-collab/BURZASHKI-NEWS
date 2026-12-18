@@ -164,9 +164,10 @@ app.get('/post/:id', (req, res) => {
 
   const postUrl = `${baseUrl}/post/${encodeURIComponent(post.id)}`;
   const firstPhoto = Array.isArray(post.photos) ? post.photos[0] : '';
+  const ytMatch = typeof post.youtube === "string" ? post.youtube.match(/(?:v=|youtu\.be\/)([A-Za-z0-9_-]{11})/) : null;
   const ogImage = firstPhoto
     ? (isSafeHttpUrl(firstPhoto) ? firstPhoto : `${baseUrl}/post/${encodeURIComponent(post.id)}/photo.jpg`)
-    : `${baseUrl}/`;
+    : (ytMatch ? `https://img.youtube.com/vi/${ytMatch[1]}/hqdefault.jpg` : `${baseUrl}/og-default.jpg`);
 
   const title = escapeHtml(`${post.title} | BULGARIA NEWS DEFENSE`);
   const desc = escapeHtml((post.text || `${post.category} — Детелин Бързашки`).slice(0, 220));
