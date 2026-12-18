@@ -12,7 +12,7 @@ const ADMIN_PASS = process.env.ADMIN_PASS || 'ADMIN129';
 const AUTH_SECRET = process.env.AUTH_SECRET || crypto.randomBytes(24).toString('hex');
 
 app.disable('x-powered-by');
-app.use(express.json({ limit: '4mb' }));
+app.use(express.json({ limit: '8mb' }));
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
 
 const defaultPosts = [
@@ -23,7 +23,7 @@ const defaultPosts = [
     text: 'Официален видео репортаж от канала на Детелин Бързашки.',
     youtube: 'https://www.youtube.com/watch?si=pcx6NHeUbKNNaID8&v=7s4L8eHwKWc&feature=youtu.be',
     facebookUrl: 'https://www.facebook.com/profile.php?id=100080601803953',
-    sourceLink: 'https://www.youtube.com/@%D0%94%D0%B5%D1%82%D0%B5%D0%BB%D0%B8%D0%BD%D0%9D%D0%B8%D0%BA%D0%BE%D0%BB%D0%BE%D0%B2-%D0%BB8%D1%8C',
+    sourceLink: '',
     photos: [],
     date: new Date().toLocaleDateString('bg-BG')
   }
@@ -34,7 +34,7 @@ function isSafePhoto(val) {
   const trimmed = val.trim();
   if (!trimmed) return false;
   if (/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) {
-    return trimmed.length <= 900000;
+    return trimmed.length <= 2200000;
   }
   try {
     const u = new URL(trimmed);
