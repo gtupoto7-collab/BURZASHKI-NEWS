@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>BULGARIA NEWS DEFENSE | Детелин Бързашки</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --primary: #0f172a;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --news: #0284c7;
+      --society: #059669;
+      --investigation: #dc2626;
+      --radius: 14px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 1rem;
+      border-bottom: 4px solid var(--accent);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+    }
+    .header-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .brand h1 { font-size: 1.25rem; letter-spacing: 0.4px; font-weight: 800; line-height: 1.2; }
+    .brand p { font-size: 0.8rem; color: #cbd5e1; margin-top: 2px; }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.52rem 0.9rem;
+      border-radius: 9px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: 0.18s;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-yt { background: #dc2626; color: #fff; }
+    .btn-yt:hover { background: #b91c1c; }
+    .btn-fb { background: #2563eb; color: #fff; }
+    .btn-fb:hover { background: #1d4ed8; }
+    .btn-admin { background: #334155; color: #fff; border: 1px solid #475569; }
+    .btn-admin:hover { background: #475569; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-danger { background: #ef4444; color: #fff; padding: 0.35rem 0.7rem; font-size: 0.8rem; }
+
+    .container {
+      max-width: 1140px;
+      width: 100%;
+      margin: 1rem auto;
+      padding: 0 0.9rem;
+      flex: 1;
+    }
+
+    /* Revolut Banner */
+    .donate-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 0.95rem 1.1rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      margin-bottom: 1.15rem;
+    }
+    .donate-info h3 { font-size: 0.98rem; color: var(--primary); }
+    .donate-info p { font-size: 0.83rem; color: var(--muted); }
+    .iban-box {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: #f1f5f9;
+      padding: 0.45rem 0.7rem;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      font-family: monospace;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--primary);
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    /* Scrollable Tabs for Android */
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      padding-bottom: 0.4rem;
+      margin-bottom: 1rem;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      padding: 0.55rem 1.05rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Responsive Grid: 1 col on Android, 2-3 cols on Windows */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 1.1rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+    }
+    .card-body { padding: 0.95rem 1.05rem; flex: 1; display: flex; flex-direction: column; gap: 0.5rem; }
+    .badge {
+      display: inline-block;
+      width: fit-content;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      color: #fff;
+      letter-spacing: 0.5px;
+    }
+    .badge-НОВИНИ { background: var(--news); }
+    .badge-ОБЩЕСТВО { background: var(--society); }
+    .badge-РАЗСЛЕДВАНИЯ { background: var(--investigation); }
+    .card h2 { font-size: 1.05rem; color: var(--primary); line-height: 1.35; }
+    .card p { font-size: 0.9rem; color: #334155; }
+    .card-meta { font-size: 0.76rem; color: var(--muted); margin-top: auto; display: flex; justify-content: space-between; align-items: center; }
+
+    .video-wrap {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      background: #000;
+    }
+    .video-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
+      gap: 4px;
+      padding: 0 1rem 0.85rem;
+    }
+    .photo-grid img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      width: 100%;
+      max-width: 560px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding-bottom: 0.55rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .close-btn { background: none; border: none; font-size: 1.6rem; cursor: pointer; color: var(--muted); }
+    .form-group { margin-bottom: 0.85rem; }
+    .form-group label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 0.25rem; color: var(--primary); }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 0.65rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+    .form-group small { display: block; font-size: 0.75rem; color: var(--muted); margin-top: 0.2rem; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--primary);
+      color: #fff;
+      padding: 0.7rem 1.25rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: none;
+      z-index: 200;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      white-space: nowrap;
+    }
+    .toast.show { display: block; }
+
+    footer {
+      background: var(--primary);
+      color: #cbd5e1;
+      text-align: center;
+      padding: 1.15rem 1rem;
+      margin-top: 2rem;
+      font-size: 0.86rem;
+    }
+    footer a { color: #38bdf8; font-weight: 700; text-decoration: none; }
+
+    /* Android Mobile Tweaks */
+    @media (max-width: 640px) {
+      .brand h1 { font-size: 1.12rem; }
+      .brand p { font-size: 0.74rem; }
+      .header-actions { width: 100%; }
+      .header-actions .btn { flex: 1; font-size: 0.78rem; padding: 0.5rem 0.5rem; }
+      .donate-card { flex-direction: column; align-items: stretch; }
+      .iban-box { justify-content: space-between; font-size: 0.8rem; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>BULGARIA NEWS DEFENSE</h1>
+        <p>ДЕТЕЛИН БЪРЗАШКИ • Плевен и региона • Новини • Общество • Разследвания</p>
+      </div>
+      <div class="header-actions">
+        <a class="btn btn-yt" href="https://www.youtube.com/@%D0%94%D0%B5%D1%82%D0%B5%D0%BB%D0%B8%D0%BD%D0%9D%D0%B8%D0%BA%D0%BE%D0%BB%D0%BE%D0%B2-%D0%BB8%D1%8C" target="_blank" rel="noopener">YouTube</a>
+        <a class="btn btn-fb" href="https://www.facebook.com/profile.php?id=100080601803953" target="_blank" rel="noopener">Facebook</a>
+        <button class="btn btn-admin" onclick="openAdmin()">Админ</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="donate-card">
+      <div class="donate-info">
+        <h3>Подкрепете независимата журналистика (Revolut)</h3>
+        <p>Даренията помагат за нови разследвания и репортажи на терен.</p>
+      </div>
+      <div class="iban-box">
+        <span id="ibanText">LT563250038843226529</span>
+        <button class="btn btn-primary" onclick="copyIban()">Копирай</button>
+      </div>
+    </section>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="setFilter('ВСИЧКИ', this)">ВСИЧКИ</button>
+      <button class="tab-btn" onclick="setFilter('НОВИНИ', this)">НОВИНИ</button>
+      <button class="tab-btn" onclick="setFilter('ОБЩЕСТВО', this)">ОБЩЕСТВО</button>
+      <button class="tab-btn" onclick="setFilter('РАЗСЛЕДВАНИЯ', this)">РАЗСЛЕДВАНИЯ</button>
+    </div>
+
+    <div id="postsGrid" class="grid"></div>
+  </main>
+
+  <footer>
+    Произведено от <a href="https://redsoftwareteam-ltd.onrender.com/" target="_blank" rel="noopener">REDSOFTWARETEAM LTD</a>
+  </footer>
+
+  <!-- Admin Modal -->
+  <div id="adminModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Вход в админ панел</h3>
+        <button class="close-btn" onclick="closeAdmin()">&times;</button>
+      </div>
+
+      <div id="loginView">
+        <div class="form-group">
+          <label>Потребителско име</label>
+          <input type="text" id="adminUser" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label>Парола</label>
+          <input type="password" id="adminPass" />
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="login()">Вход</button>
+      </div>
+
+      <div id="panelView" style="display:none;">
+        <div class="form-group">
+          <label>Категория</label>
+          <select id="postCategory">
+            <option value="НОВИНИ">НОВИНИ</option>
+            <option value="ОБЩЕСТВО">ОБЩЕСТВО</option>
+            <option value="РАЗСЛЕДВАНИЯ">РАЗСЛЕДВАНИЯ</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Заглавие</label>
+          <input type="text" id="postTitle" placeholder="Въведете заглавие..." />
+        </div>
+        <div class="form-group">
+          <label>Текст / Описание</label>
+          <textarea id="postText" rows="3" placeholder="Кратък текст или описание..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>YouTube видео линк (по избор)</label>
+          <input type="url" id="postYoutube" placeholder="https://www.youtube.com/watch?v=..." />
+          <small>Слагате готов линк от YouTube – излиза директно като видео в сайта.</small>
+        </div>
+        <div class="form-group">
+          <label>Снимки (отделно – до 3 броя, по избор)</label>
+          <input type="file" id="postPhotos" accept="image/*" multiple />
+          <small>Максимум 3 снимки на публикация.</small>
+        </div>
+        <div style="display:flex; gap:0.5rem;">
+          <button class="btn btn-primary" style="flex:1;" onclick="addPost()">Публикувай</button>
+          <button class="btn btn-admin" onclick="logout()">Изход</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const ADMIN_USER = 'burzashki129';
+    const ADMIN_PASS = 'ADMIN129';
+    const STORAGE_KEY = 'bnd_posts_v1';
+
+    let isAdmin = false;
+    let currentFilter = 'ВСИЧКИ';
+
+    const defaultPosts = [
+      {
+        id: 'yt-initial-1',
+        category: 'НОВИНИ',
+        title: 'Видео репортаж: Актуална ситуация в Плевен',
+        text: 'Официален видео репортаж от канала на Детелин Бързашки. Следете всички новини и разследвания тук.',
+        youtube: 'https://www.youtube.com/watch?si=pcx6NHeUbKNNaID8&v=7s4L8eHwKWc&feature=youtu.be',
+        photos: [],
+        date: new Date().toLocaleDateString('bg-BG')
+      }
+    ];
+
+    function getPosts() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) return defaultPosts;
+      try { return JSON.parse(saved); } catch { return defaultPosts; }
+    }
+
+    function savePosts(posts) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+    }
+
+    function extractYoutubeId(url) {
+      if (!url) return null;
+      const m = url.match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : null;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function copyIban() {
+      const iban = document.getElementById('ibanText').textContent.trim();
+      navigator.clipboard.writeText(iban);
+      showToast('Revolut IBAN е копиран!');
+    }
+
+    function setFilter(cat, btn) {
+      currentFilter = cat;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderPosts();
+    }
+
+    function renderPosts() {
+      const grid = document.getElementById('postsGrid');
+      const all = getPosts();
+      const filtered = currentFilter === 'ВСИЧКИ' ? all : all.filter(p => p.category === currentFilter);
+
+      if (!filtered.length) {
+        grid.innerHTML = '<p style="color:#64748b;">Няма публикации в тази категория.</p>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const ytId = extractYoutubeId(p.youtube);
+        const videoHtml = ytId
+          ? `<div class="video-wrap"><iframe src="https://www.youtube.com/embed/${ytId}" allowfullscreen loading="lazy"></iframe></div>`
+          : '';
+        const photosHtml = (p.photos && p.photos.length)
+          ? `<div class="photo-grid">${p.photos.map(src => `<img src="${src}" alt="Снимка" />`).join('')}</div>`
+          : '';
+        const delBtn = isAdmin
+          ? `<button class="btn btn-danger" onclick="deletePost('${p.id}')">Изтрий</button>`
+          : '';
+
+        return `
+          <article class="card">
+            ${videoHtml}
+            <div class="card-body">
+              <span class="badge badge-${p.category}">${p.category}</span>
+              <h2>${p.title}</h2>
+              <p>${p.text || ''}</p>
+              <div class="card-meta">
+                <span>${p.date || ''}</span>
+                ${delBtn}
+              </div>
+            </div>
+            ${photosHtml}
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openAdmin() {
+      document.getElementById('adminModal').classList.add('open');
+      document.getElementById('loginView').style.display = isAdmin ? 'none' : 'block';
+      document.getElementById('panelView').style.display = isAdmin ? 'block' : 'none';
+      document.getElementById('modalTitle').textContent = isAdmin ? 'Админ панел' : 'Вход в админ панел';
+    }
+
+    function closeAdmin() {
+      document.getElementById('adminModal').classList.remove('open');
+    }
+
+    function login() {
+      const u = document.getElementById('adminUser').value.trim();
+      const p = document.getElementById('adminPass').value;
+      if (u === ADMIN_USER && p === ADMIN_PASS) {
+        isAdmin = true;
+        document.getElementById('loginView').style.display = 'none';
+        document.getElementById('panelView').style.display = 'block';
+        document.getElementById('modalTitle').textContent = 'Админ панел';
+        renderPosts();
+        showToast('Успешен вход!');
+      } else {
+        showToast('Грешно име или парола!');
+      }
+    }
+
+    function logout() {
+      isAdmin = false;
+      closeAdmin();
+      renderPosts();
+    }
+
+    function deletePost(id) {
+      const updated = getPosts().filter(p => p.id !== id);
+      savePosts(updated);
+      renderPosts();
+      showToast('Публикацията е изтрита.');
+    }
+
+    function addPost() {
+      const category = document.getElementById('postCategory').value;
+      const title = document.getElementById('postTitle').value.trim();
+      const text = document.getElementById('postText').value.trim();
+      const youtube = document.getElementById('postYoutube').value.trim();
+      const fileInput = document.getElementById('postPhotos');
+
+      if (!title) return showToast('Въведете заглавие!');
+
+      const files = Array.from(fileInput.files || []).slice(0, 3);
+      const finalize = (photos) => {
+        const posts = getPosts();
+        posts.unshift({
+          id: 'p-' + Date.now(),
+          category,
+          title,
+          text,
+          youtube,
+          photos,
+          date: new Date().toLocaleDateString('bg-BG')
+        });
+        savePosts(posts);
+        document.getElementById('postTitle').value = '';
+        document.getElementById('postText').value = '';
+        document.getElementById('postYoutube').value = '';
+        fileInput.value = '';
+        closeAdmin();
+        renderPosts();
+        showToast('Публикувано успешно!');
+      };
+
+      if (!files.length) return finalize([]);
+
+      const photos = [];
+      let done = 0;
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          photos.push(e.target.result);
+          done++;
+          if (done === files.length) finalize(photos);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    renderPosts();
+  </script>
+</body>
+</html>

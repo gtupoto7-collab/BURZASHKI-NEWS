@@ -1,0 +1,12 @@
+{
+  "name": "bulgaria-news-defense",
+  "version": "1.0.0",
+  "description": "BULGARIA NEWS DEFENSE - Детелин Бързашки",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
