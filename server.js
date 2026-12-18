@@ -29,6 +29,21 @@ const defaultPosts = [
   }
 ];
 
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function getBaseUrl(req) {
+  const proto = (req.headers['x-forwarded-proto'] || req.protocol || 'https').split(',')[0].trim();
+  const host = req.get('host');
+  return `${proto}://${host}`;
+}
+
 function isSafePhoto(val) {
   if (typeof val !== 'string') return false;
   const trimmed = val.trim();
@@ -112,6 +127,75 @@ app.post('/api/login', (req, res) => {
 
 app.get('/api/posts', (req, res) => {
   res.json(readPosts());
+});
+
+app.get('/api/posts/:id', (req, res) => {
+  const post = readPosts().find(p => p.id === req.params.id);
+  if (!post) return res.status(404).json({ error: 'Not found' });
+  res.json(post);
+});
+
+app.get('/post/:id/photo.jpg', (req, res) => {
+  const post = readPosts().find(p => p.id === req.params.id);
+  const photo = post && Array.isArray(post.photos) ? post.photos[0] : '';
+  if (!photo) return res.status(404).end();
+
+  const match = /^data:image\/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+/=]+)$/i.exec(photo);
+  if (match) {
+    const ext = match[1].toLowerCase() === 'jpg' ? 'jpeg' : match[1].toLowerCase();
+    const buf = Buffer.from(match[2], 'base64');
+    res.type(`image/${ext}`).send(buf);
+    return;
+  }
+  if (isSafeHttpUrl(photo)) {
+    return res.redirect(photo);
+  }
+  res.status(404).end();
+});
+
+app.get('/post/:id', (req, res) => {
+  const posts = readPosts();
+  const post = posts.find(p => p.id === req.params.id);
+  const baseUrl = getBaseUrl(req);
+
+  if (!post) {
+    return res.status(404).sendFile(path.join(__dirname, 'public', 'index.html'));
+  }
+
+  const postUrl = `${baseUrl}/post/${encodeURIComponent(post.id)}`;
+  const firstPhoto = Array.isArray(post.photos) ? post.photos[0] : '';
+  const ogImage = firstPhoto
+    ? (isSafeHttpUrl(firstPhoto) ? firstPhoto : `${baseUrl}/post/${encodeURIComponent(post.id)}/photo.jpg`)
+    : `${baseUrl}/`;
+
+  const title = escapeHtml(`${post.title} | BULGARIA NEWS DEFENSE`);
+  const desc = escapeHtml((post.text || `${post.category} — Детелин Бързашки`).slice(0, 220));
+  const safeUrl = escapeHtml(postUrl);
+  const safeImg = escapeHtml(ogImage);
+  const safeId = escapeHtml(post.id);
+
+  res.status(200).send(`<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>${title}</title>
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="BULGARIA NEWS DEFENSE">
+  <meta property="og:title" content="${title}">
+  <meta property="og:description" content="${desc}">
+  <meta property="og:url" content="${safeUrl}">
+  <meta property="og:image" content="${safeImg}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${title}">
+  <meta name="twitter:description" content="${desc}">
+  <meta name="twitter:image" content="${safeImg}">
+  <script>window.location.replace('/?post=${safeId}');</script>
+</head>
+<body>
+  <p>Пренасочване към <a href="/?post=${safeId}">${title}</a>...</p>
+</body>
+</html>`);
 });
 
 app.post('/api/posts', requireAdmin, (req, res) => {
