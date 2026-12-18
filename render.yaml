@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: bulgaria-news-defense
+    runtime: node
+    plan: free
+    buildCommand: npm ci || npm install
+    startCommand: npm start
+    healthCheckPath: /health
